@@ -46,7 +46,7 @@ export default el => {
   let T = 2, live = 0, frozen = false, black = 0, wrote = -1, wroteAt = 0, shots = 0, clock = -1, dim = 0, circled = -1, rush = false, geo, births, buttons = [], pressed = 0, mixed = false
 
   function measure() {
-    const { w, h } = view, small = w < 760, top = h * (small ? .10 : .085), area = [w * (small ? .92 : 1) - (small ? 0 : 2 * Math.max(w * .06, 22)), h * (small ? .60 : .685)]
+    const { w, h } = view, small = w < 760, top = h * (small ? .10 : .085), area = [w * (small ? .92 : 1) - (small ? 0 : 2 * Math.max(w * .06, 22)), Math.min(h * (small ? .60 : .685), wallSay.offsetTop - 12 - top)]          // 底下的字在哪儿，墙就到哪儿
     const cols = Math.round(Math.sqrt(TOTAL * area[0] / area[1] / 1.5)), rows = Math.ceil(TOTAL / cols), s1 = Math.min(area[0] / cols, area[1] / rows * 1.5)
     const r0 = cover(ASPECT, .527, .47), last = TOTAL - 1, cx = last % cols + .045, cy = (last / cols | 0) * 2 / 3 + .03, s0 = r0[2] / .91
     const c0 = [cx + (w / 2 - r0[0]) / s0, cy + (h / 2 - r0[1]) / s0], c1 = [cols / 2, rows / 3 - (top + area[1] / 2 - h / 2) / s1], k = s0 / s1
@@ -121,7 +121,7 @@ export default el => {
       ink.style.transform = `matrix(${k},0,0,${k},${r[0] - geo.r0[0] * k},${r[1] - geo.r0[1] * k})`; ink.style.opacity = seen && wrote > 0 ? 1 - span(z, .55, .9) : 0
 
       show(hello, frozen ? part : 0, .5, .95); if (y > .02) hello.style.opacity = 1 - span(y, .02, .2), hello._v = -1
-      tell(hint, y > .02 || (first && early < 1900) ? '' : !sound.state.on && sound.state.wanted ? '点一下，有声音' : !frozen ? (shots ? '再按一张也行' : '再点一下，按快门') : part >= 1 && early > 0 && performance.now() - pressed > 5200 ? '往下翻' : '')
+      tell(hint, y > .02 || (first && early < 1900) || (frozen && view.w < 1000) ? '' : !sound.state.on && sound.state.wanted ? '点一下，有声音' : !frozen ? (shots ? '再按一张也行' : '再点一下，按快门') : part >= 1 && early > 0 && performance.now() - pressed > 5200 ? '往下翻' : '')
 
       // 墙边上的话
       show(wallSay, z, .9, 1, 9, 9); wallSay.style.opacity = Math.min(span(z, .9, 1), 1 - span(y, 1.02, 1.24))

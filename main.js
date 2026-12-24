@@ -26,11 +26,11 @@ addEventListener('sound', () => { button.textContent = sound.state.on ? '关声�
 const soon = new IntersectionObserver(list => { for (const { target, isIntersecting } of list) if (isIntersecting) { const s = scenes.find(s => s.el === target); soon.unobserve(target); s.more?.() } }, { rootMargin: '250% 0px' })
 for (const s of scenes) soon.observe(s.el)
 
-let width = 0, height = 0
+let width = 0, height = 0, page = 0          // 画布多宽多高，一页实际多高
 function measure() {
   stage.resize()
-  if (stage.view.w === width && stage.view.h === height) return
-  width = stage.view.w; height = stage.view.h
+  if (stage.view.w === width && stage.view.h === height && me.offsetHeight === page) return
+  width = stage.view.w; height = stage.view.h; page = me.offsetHeight
   for (const s of scenes) s.resize?.()
   book.fix()
 }
@@ -45,7 +45,7 @@ function frame(ms) {
   book.step(dt)
   for (const k in want) want[k] = 0
   cut.now = false
-  const h = stage.view.h, live = scenes.map(s => { const r = s.el.getBoundingClientRect(); return { s, r, y: -r.top / h, seen: r.bottom > 0 && r.top < h } })
+  const h = stage.view.h, low = me.offsetHeight, live = scenes.map(s => { const r = s.el.getBoundingClientRect(); return { s, r, y: -r.top / h, seen: r.bottom > 0 && r.top < low - 1 } })          // 画布比手机上看得见的高一截，藏在地址栏底下的不算看见
   const any = live.some(l => l.seen && l.s.on)
   stage.canvas.style.visibility = any ? 'visible' : 'hidden'
   if (any) stage.begin()

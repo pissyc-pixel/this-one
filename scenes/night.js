@@ -2,7 +2,7 @@
 
 import { ring, writer, fit } from '../pencil.js'
 import * as sound from '../sound.js'
-import { $, clamp, ease, mix, pause, want, still, measured } from '../app.js'
+import { $, clamp, span, ease, mix, pause, want, still, measured } from '../app.js'
 
 const LOG = [
   ['23:00', '定时', '到点，开工。'],
@@ -73,7 +73,7 @@ export default el => {
       here = seen; asleep?.()
       if (seen) {              // 月亮落山的那条弧
         shown += (clock - shown) * Math.min(1, dt * 3); const u = clamp((shown - FROM) / (TO - FROM)), w = r.width, small = w < 760, h = moon.parentNode.offsetHeight
-        moon.style.transform = `translate(${w * (small ? .925 : mix(.735, .93, Math.sin(u * 1.5708)))}px,${h * mix(small ? .145 : .17, small ? .90 : .84, 1 - Math.cos(u * 1.5708))}px)`; const low = ease(clamp((u - .45) / .5)); moon.style.opacity = (small ? .5 : .95) * (1 - .35 * low); moon.style.filter = `sepia(${.9 * low}) saturate(${1 + 1.5 * low}) hue-rotate(${-14 * low}deg) brightness(${1.12 - .22 * low})`     // 越往下越黄
+        moon.style.transform = `translate(${w * (small ? .925 : mix(.735, .93, Math.sin(u * 1.5708)))}px,${h * mix(small ? .145 : .17, small ? .90 : .84, 1 - Math.cos(u * 1.5708))}px)`; const low = ease(clamp((u - .45) / .5)); moon.style.opacity = (small ? .5 : .95) * (1 - .35 * low) * span(r.top, h, h * .88); moon.style.filter = `sepia(${.9 * low}) saturate(${1 + 1.5 * low}) hue-rotate(${-14 * low}deg) brightness(${1.12 - .22 * low})`     // 越往下越黄
       }
       const at = list.getBoundingClientRect().top
       if (!begun && seen && at < innerHeight * .74) { begun = true; run() }

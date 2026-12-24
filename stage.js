@@ -106,6 +106,7 @@ void main() {
   float asp = rect.z / rect.w;
   vec2 sway = vec2(noise(vec2(time * .35, uv.y * 5.)) - .5, noise(vec2(uv.x * 5., time * .3)) - .5) * .0022 * smoothstep(.17, .36, abs(uv.x - .5));
   vec3 c = texture(photo, uv + sway).rgb; float s = texture(open, uv + sway).r;
+  c = mix(textureLod(photo, uv, 4.).rgb, c, smoothstep(1.3, 1.9, length((uv - mine.xy) * vec2(1., 1. / asp)) / mine.z));          // 原来那个月亮修掉的地方有一圈噪点，抹平，不然等于先告诉人在哪儿
   c += max(moon(uv, spot, asp), moon(uv, mine, asp)) * s;
   show(c * dark, 1.);
 }`,
