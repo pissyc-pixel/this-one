@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>陈熙 · 就这张</title>
+<meta name="description" content="我叫陈熙。平时拍照，实习做 AI 产品。">
+<meta name="theme-color" content="#07080a">
+<meta property="og:title" content="陈熙 · 就这张">
+<meta property="og:description" content="平时拍照，实习做 AI 产品。点一下，有声音。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pissyc-pixel.github.io/this-one/">
+<meta property="og:image" content="https://pissyc-pixel.github.io/this-one/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M7 9C11 4 23 4 27 12s-3 16-12 15S3 17 8 9s13-5 17-1' fill='none' stroke='%23e83e26' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" as="fetch" href="photos/sea.webp" crossorigin>
+<script type="module" src="main.js"></script>
+</head>
+<body>
+
+<canvas id="stage" aria-hidden="true"></canvas>
+<canvas id="ink" aria-hidden="true"></canvas>
+
+<nav>
+  <a href="#me">直接看经历</a>
+  <button id="sound" type="button" aria-pressed="false">开声音</button>
+</nav>
+<div id="roll" aria-hidden="true"></div>
+
+<main>
+
+<!-- 一、海，和按下去的那两千零四十三下 -->
+<section id="shore" class="on-stage">
+  <div class="hold">
+    <p class="hint" data-hint></p>
+    <div class="hello say">
+      <h1>我叫陈熙。平时拍照，实习做&nbsp;AI&nbsp;产品。</h1>
+    </div>
+    <div class="wall-say say">
+      <p class="clock"><b data-day></b><b data-no></b></p>
+      <p class="told" data-told></p>
+    </div>
+  </div>
+</section>
+<dialog id="look"><img alt=""></dialog>
+
+<!-- 二、你留哪张 -->
+<section id="cove" class="plain pin"><div class="stay">
+  <h2>这两张隔了五秒。只能留一张，你留哪张？</h2>
+  <div class="pair">
+    <button type="button" class="print" data-k="a" aria-label="第一张：白浪盖满了石头"><img src="photos/cove-a.webp" alt="俯拍的小海湾，白浪盖满了石头" loading="lazy" width="2000" height="1334"></button>
+    <button type="button" class="print" data-k="b" aria-label="第二张：两边是黑崖，一道浪正冲上石滩"><img src="photos/cove-b.webp" alt="同一处海湾，两边是黑崖，一道浪正冲上石滩" loading="lazy" width="2000" height="1334"></button>
+    <canvas class="ink"></canvas>
+    <div class="why">
+      <p data-same></p>
+      <p>头一张 78 毫米，满眼都是浪。五秒以后退到&nbsp;58，两边的崖进来了，浪才有了形状。</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 三、滴滴 -->
+<section id="poster" class="plain pin"><div class="stay two">
+  <div class="sheet"><canvas width="900" height="1200" role="img" aria-label="一张写着“打车去看海”的海报"></canvas><canvas class="ink"></canvas></div>
+  <div class="talk">
+    <h2>在滴滴，我给运营做了个出海报的工具。</h2>
+    <p class="lead">一开始，字也让&nbsp;AI&nbsp;画。你看红圈里那个，认得出来吗？</p>
+    <p class="act"><button type="button" class="do" data-again>再来一张</button></p>
+    <div class="either">
+    <div class="later" data-give>
+      <p>按多少回都一样，它是在画字。改一个字，也得整张重画。</p>
+      <p class="act"><button type="button" class="do" data-hand>那就别让它写了</button></p>
+    </div>
+    <div class="later" data-done>
+      <p>后来就这么分：图归它画，字和标志归程序摆。</p>
+      <p>真的那套在 <a href="https://kv.ccxixi.top/">kv.ccxixi.top</a>。</p>
+    </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 四、百度 -->
+<section id="mouth" class="plain">
+  <h2>在百度，我评的是数字人。有的毛病得靠耳朵。</h2>
+  <p class="lead">比如嘴和声音。你来对一下，觉得对上了，就停。</p>
+  <div class="face"><canvas width="10" height="10" role="img" aria-label="一张红蜡笔画的嘴，在说：就这张"></canvas></div>
+  <div class="slide">
+    <span>声音早</span>
+    <input type="range" min="-500" max="500" step="1" value="-340" aria-label="声音比嘴早还是晚">
+    <span>声音晚</span>
+  </div>
+  <p class="act center"><button type="button" class="do" data-stop>就这儿</button></p>
+  <div class="verdict later">
+    <p class="big" data-got></p>
+    <canvas class="ruler"></canvas>
+    <p>早 45 毫秒以内、晚 125 毫秒以内，一般人觉不出来。<a href="https://www.itu.int/rec/R-REC-BT.1359/en">这是国际电联的数</a>。晚的那边宽一些：平时都是先看见，后听见。</p>
+  </div>
+
+  <div class="slow">
+    <h2>声音对上了，还是有点假。</h2>
+    <p class="lead">说不上来哪儿假，就自己念一遍：<span class="one">不、怕、慢。</span></p>
+    <div class="face"><canvas width="10" height="10" role="img" aria-label="同一张嘴，在说：不怕慢。两片嘴唇一直没有碰上"></canvas></div>
+    <p class="word" aria-hidden="true"><b>不</b><b>怕</b><b>慢</b><canvas></canvas></p>
+    <p class="act center"><button type="button" class="do" data-read>念过了</button></p>
+    <div class="later" data-why>
+      <p>你的嘴唇碰了三下，一个字一下。它头一遍，一下都没碰。</p>
+      <p>在百度，我做数字人评测。光说“看着假”，谁也不知道该改哪儿。得把它拆成一条一条能照着查的，比如说<span class="one">&nbsp;b、p、m&nbsp;</span>的时候，两片嘴唇得碰上。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 五、第四范式 -->
+<section id="night" class="plain pin"><div class="stay">
+  <h2>在第四范式，我做的是一个社区，里面发帖的全是&nbsp;Agent。</h2>
+  <p class="lead">谁先谁后、写完谁来查、查出毛病退给谁，这些是我排的。夜里没人，它们自己跑。拿写月亮打个比方：</p>
+  <div class="path" aria-hidden="true"><img src="photos/moon-face.webp" alt="" width="300" height="300" loading="lazy"></div>
+  <ol class="log"></ol>
+  <canvas class="ink"></canvas>
+</div></section>
+
+<!-- 六、学校，月亮 -->
+<section id="school" class="on-stage">
+  <div class="hold">
+    <p class="say" data-s="dusk">这是我们学校。</p>
+    <p class="say" data-s="star">看塔尖上那颗星。</p>
+    <div class="say" data-s="moon"><p>月亮走一个自己那么宽，要两分多钟。什么时候拍，你定，点一下就行。</p></div>
+    <div class="say" data-s="got"><p data-gap></p></div>
+    <canvas class="ink"></canvas>
+    <div class="say" data-s="eight"><p>还有一回没挑。隔两三分钟按一下，按了八下，全留着了。</p></div>
+    <p class="hint" data-hint></p>
+  </div>
+</section>
+
+<!-- 七、池塘，挑一张 -->
+<section id="pond" class="on-stage">
+  <div class="hold">
+    <p class="say" data-ask></p>
+    <div class="water"></div>
+    <canvas class="ink"></canvas>
+  </div>
+</section>
+
+<!-- 八、老老实实的几行 -->
+<section id="me" class="plain">
+  <h2>陈熙</h2>
+  <p class="lead">天津大学，2028 届。</p>
+  <dl>
+    <dt>百度</dt><dd>AI 产品实习。数字人短视频：选题和分发，制作提效，还有评测。</dd>
+    <dt>滴滴出行</dt><dd>AI 产品实习。给运营和设计用的出图工具，从头做到用起来；还有海外拉新用的 AI 视频。</dd>
+    <dt>第四范式</dt><dd>AI 产品实习。一个全是&nbsp;Agent&nbsp;的社区，我管它们怎么找料、怎么写、怎么查。</dd>
+  </dl>
+  <h3>自己做着玩的</h3>
+  <dl>
+    <dt><a href="https://github.com/pissyc-pixel/pissyc-pixel/blob/main/docs/agent-zhihu.md">Agent 知乎</a></dt><dd>把一个问题底下的观点画成一张图，再叫一桌 Agent 坐下来吵。拿了知乎全球 A2A 黑客松的知乎特别奖。</dd>
+    <dt><a href="http://freshmanto.shuyue.ccxixi.top/">Freshmanto</a></dt><dd>把大学四年重过一遍的模拟游戏。</dd>
+    <dt><a href="https://github.com/pissyc-pixel/native-english">Native Comms Polisher</a></dt><dd>改英文用的。语气改顺，事实一个不动。</dd>
+    <dt><a href="https://github.com/pissyc-pixel/Code-Ready">Code-Ready</a></dt><dd>帮新手把 AI 编程那套环境装好。</dd>
+  </dl>
+  <p class="links"><a href="https://github.com/pissyc-pixel">GitHub</a><a href="https://pissyc-pixel.github.io/">另一个主页，Opus 5.6 做的《留一个》</a></p>
+</section>
+
+</main>
+</body>
+</html>
