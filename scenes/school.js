@@ -1,22 +1,24 @@
-// 学校。天黑，亮灯，推到塔尖那颗星；月亮从叶子后面过来，看的人自己按。
+// 学校，四页。天黑，亮灯，推到塔尖那颗星；月亮从叶子后面过来，看的人自己按。
 // 然后是没挑的那一回：八个月亮，全留着了。
 
 import { paint, photos, load, cover, view, canvas as stage } from '../stage.js'
 import { ring, words, writer, fit } from '../pencil.js'
 import * as sound from '../sound.js'
-import { $, clamp, span, ease, mix, show, tell, want, cut, keep, still } from '../app.js'
+import { $, clamp, span, ease, mix, show, tell, want, cut, keep, still, follow } from '../app.js'
 
 const DUSK = 5464 / 3070, MOON = 4882 / 3254, TRAIL = 2200 / 1476
 const STAR = [.5059, .4111], TIP = [.4813, .2551], MINE = [.47996, .1719], SIZE = .02192       // 航拍里的星；长焦里的星；我按下时月亮在哪；月亮小图的半宽
 const A_MIN = .0395 / 2.3, FALL = .42                   // 一分钟走多远；一边走一边往下落多少
+const TRACK = [[-1, -1], [.4, .36], [1.4, 2.45], [2.4, 3.6], [2.42, 4.95], [3.4, 5.87], [3.42, 7.2], [3.7, 7.62], [4.7, 8.62]]      // 左边是滚了几屏，右边是演到几。四页停在 .4、1.4、2.4、3.4
 const NOTES = [587.33, 493.88, 440, 369.99, 329.63, 293.66, 246.94, 220]
 
 export default el => {
   const say = Object.fromEntries([...el.querySelectorAll('[data-s]')].map(n => [n.dataset.s, n])), hint = $('[data-hint]', el), gap = $('[data-gap]', el)
   const ink = $('.ink', el), pen = writer(ink, { seed: 19 })
-  let time = 0, state = 'wait', mine = 0, yours = null, black = 0, since = 0, inkOn = false, part = 0, trail = -1, rung = 0, rungAt = 0, y = 0, missed = 0, closed = false
+  let time = 0, state = 'wait', mine = 0, yours = null, black = 0, since = 0, inkOn = false, part = 0, trail = -1, rung = 0, rungAt = 0, y = 0, missed = 0, closed = false, rush = false
 
-  const reset = () => { state = 'go'; time = -(MINE[0] - .285) / A_MIN; yours = null; mine = 0; part = 0; if (inkOn) { pen.clear(); inkOn = false } }
+  const first = () => { const r = cover(MOON, TIP[0], .30); return Math.max(.285, (view.w * .07 - r[0]) / r[2]) }          // 月亮从哪儿出来：叶子后面，手机上就从屏幕边上
+  const reset = () => { state = 'go'; time = -(MINE[0] - first()) / A_MIN; yours = null; mine = 0; part = 0; if (inkOn) { pen.clear(); inkOn = false } }
   const where = m => { const u = MINE[0] + m * A_MIN; return [u, MINE[1] + (u - MINE[0]) * FALL] }
   const long = m => { const s = Math.round(Math.abs(m) * 60), a = Math.floor(s / 60), b = s % 60; return (a ? `\u00a0${a}\u00a0分` : '') + (b ? `\u00a0${b}\u00a0秒` : a ? '钟' : '') }
 
@@ -35,16 +37,21 @@ export default el => {
     if (e.target.closest('a')) return
     if (!sound.state.on && sound.state.wanted) await sound.wake()
     if (y < 3 || y > 5.15) return
-    if (state === 'go' && time > -(MINE[0] - .285) / A_MIN + .6) press()
+    if (state === 'go' && time > -(MINE[0] - first()) / A_MIN + .6) press()
     else if (state === 'got' && since > 3.4) reset()
   })
 
   return {
-    act: () => y > 3 && y < 5.15 && state === 'go' && (press(), true),
+    pages: [
+      { el, y: .4, ms: 1500 },
+      { el, y: 1.4, ms: 3300, slow: true },
+      { el, y: 2.4, ms: 2300, slow: true, done: () => state === 'gone' || state === 'got' && since > 2, finish: () => state === 'go' && press(), act: () => state === 'go' && (press(), true) },
+      { el, y: 3.4, ms: 2200, slow: true, done: () => closed, finish: () => { rush = true } },
+    ],
     more: () => load('dusk', 'dusk-m', 'dusk-near', 'moon', 'moon-sky', 'moon-disc', 'trail', 'trail-m'),
     resize() { if (state === 'got' && inkOn) { draw(); pen.draw(part) } },
     frame({ t, dt, y: now, seen }) {
-      y = now
+      y = follow(TRACK, now)
       if (!seen) { if (inkOn && y < 2) { pen.clear(); inkOn = false } return }
       const { w, h } = view, P = photos, tall = w / h < .8
 
@@ -73,8 +80,8 @@ export default el => {
 
       // 八个月亮
       if (y > 5.45) {
-        if (trail < 0 && y > 5.75) { trail = 0; rung = 0; closed = false; sound.shutter(2.5, { level: .8 }) }
-        if (trail >= 0) trail = Math.max(trail + dt, 8.8 * span(y, 5.85, 7.05))          // 往下滚得快，月亮就跟着亮得快
+        if (trail < 0 && y > 5.5) { trail = 0; rung = 0; closed = false; sound.shutter(2.5, { level: .8 }) }
+        if (trail >= 0) trail += dt * (rush ? 5 : 1)
         const wide = tall ? w / .80 : 0, r = tall ? [-.1 * wide, h * .44 - wide / TRAIL * .5, wide, wide / TRAIL] : cover(TRAIL, .5, .46), from = 3.5, step = .66, lit = new Float32Array(8)
         for (let i = 0; i < 8; i++) { const a = trail - from - i * step; lit[i] = a < 0 ? 0 : 1 + 2.4 * Math.exp(-a * 5); if (a >= 0 && rung === i && t - rungAt > .07) { rung++; rungAt = t; if (y < 7.5) { sound.shutter(1 / 125, { level: .5, side: (i - 3.5) / 5 }); sound.tone(NOTES[i], { level: .085, side: (i - 3.5) / 5 }) } } }
         paint('trail', { photo: P.trail, mask: P['trail-m'], rect: r, expo: trail < 0 ? 0 : Math.min(1, Math.pow(trail / 2.55, 1.3)), lit, time: t, alpha: span(y, 5.45, 5.6) * (1 - span(y, 7.3, 7.6)) })
@@ -82,7 +89,7 @@ export default el => {
       }
 
       show(say.dusk, y, .12, .35, 1.7, 1.95); show(say.star, y, 2.05, 2.3, 2.8, 3.0)
-      show(say.moon, state === 'got' ? 9 : y, 3.12, 3.3, 5.0, 5.2); show(say.got, state === 'got' && since > 1.6 ? y : 0, 3, 3.1, 5.0, 5.2); show(say.eight, trail > 3.2 ? y : 0, 5.6, 5.7, 7.25, 7.5)
+      show(say.moon, state === 'got' ? 9 : y, 3.12, 3.3, 5.0, 5.2); show(say.got, state === 'got' && since > 1.6 ? y : 0, 3, 3.1, 5.0, 5.2); show(say.eight, trail > 1.9 ? y : 0, 5.6, 5.7, 7.25, 7.5)
       tell(hint, y < 3.05 || y > 5.1 ? '' : state === 'gone' ? '过了。下一回得等一个月。' : state === 'got' && since > 6 ? '再点一下，重来一回' : '')
       want.night = Math.max(want.night || 0, .95 * (1 - span(y, 2.4, 3)) * span(y, .2, 1.4) + span(y, 5.5, 6)); want.leaves = y > 2.6 && y < 5.4 ? (state === 'got' && since < 1.5 ? 0 : 1) : 0
     },

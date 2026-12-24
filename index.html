@@ -27,10 +27,11 @@
   <button id="sound" type="button" aria-pressed="false">开声音</button>
 </nav>
 <div id="roll" aria-hidden="true"></div>
+<button id="next" type="button" aria-label="下一页"></button>
 
 <main>
 
-<!-- 一、海，和按下去的那两千零四十三下 -->
+<!-- 一、海，和按下去的那两千零四十三下。两页 -->
 <section id="shore" class="on-stage">
   <div class="hold">
     <p class="hint" data-hint></p>
@@ -46,7 +47,7 @@
 <dialog id="look"><img alt=""></dialog>
 
 <!-- 二、你留哪张 -->
-<section id="cove" class="plain pin"><div class="stay">
+<section id="cove" class="plain"><div class="stay">
   <h2>这两张隔了五秒。只能留一张，你留哪张？</h2>
   <div class="pair">
     <button type="button" class="print" data-k="a" aria-label="第一张：白浪盖满了石头"><img src="photos/cove-a.webp" alt="俯拍的小海湾，白浪盖满了石头" loading="lazy" width="2000" height="1334"></button>
@@ -60,65 +61,70 @@
 </div></section>
 
 <!-- 三、滴滴 -->
-<section id="poster" class="plain pin"><div class="stay two">
+<section id="poster" class="plain"><div class="stay two">
   <div class="sheet"><canvas width="900" height="1200" role="img" aria-label="一张写着“打车去看海”的海报"></canvas><canvas class="ink"></canvas></div>
   <div class="talk">
     <h2>在滴滴，我给运营做了个出海报的工具。</h2>
     <p class="lead">一开始，字也让&nbsp;AI&nbsp;画。你看红圈里那个，认得出来吗？</p>
-    <p class="act"><button type="button" class="do" data-again>再来一张</button></p>
+    <p class="act"><button type="button" class="do" data-again>再来一张</button><button type="button" class="do later" data-hand>那就别让它写了</button></p>
     <div class="either">
-    <div class="later" data-give>
-      <p>按多少回都一样，它是在画字。改一个字，也得整张重画。</p>
-      <p class="act"><button type="button" class="do" data-hand>那就别让它写了</button></p>
-    </div>
-    <div class="later" data-done>
-      <p>后来就这么分：图归它画，字和标志归程序摆。</p>
-      <p>真的那套在 <a href="https://kv.ccxixi.top/">kv.ccxixi.top</a>。</p>
-    </div>
+      <p class="later" data-give>按多少回都一样，它是在画字。改一个字，也得整张重画。</p>
+      <div class="later" data-done>
+        <p>后来就这么分：图归它画，字和标志归程序摆。</p>
+        <p>真的那套在 <a href="https://kv.ccxixi.top/">kv.ccxixi.top</a>。</p>
+      </div>
     </div>
   </div>
 </div></section>
 
-<!-- 四、百度 -->
+<!-- 四、百度，两页 -->
 <section id="mouth" class="plain">
-  <h2>在百度，我评的是数字人。有的毛病得靠耳朵。</h2>
-  <p class="lead">比如嘴和声音。你来对一下，觉得对上了，就停。</p>
-  <div class="face"><canvas width="10" height="10" role="img" aria-label="一张红蜡笔画的嘴，在说：就这张"></canvas></div>
-  <div class="slide">
-    <span>声音早</span>
-    <input type="range" min="-500" max="500" step="1" value="-340" aria-label="声音比嘴早还是晚">
-    <span>声音晚</span>
-  </div>
-  <p class="act center"><button type="button" class="do" data-stop>就这儿</button></p>
-  <div class="verdict later">
-    <p class="big" data-got></p>
-    <canvas class="ruler"></canvas>
-    <p>早 45 毫秒以内、晚 125 毫秒以内，一般人觉不出来。<a href="https://www.itu.int/rec/R-REC-BT.1359/en">这是国际电联的数</a>。晚的那边宽一些：平时都是先看见，后听见。</p>
+  <div class="stay" data-hear>
+    <div class="swap">
+      <div class="on">
+        <h2>在百度，我评的是数字人。有的毛病得靠耳朵。</h2>
+        <p class="lead">比如嘴和声音。你来对一下，觉得对上了，就停。</p>
+      </div>
+      <div>
+        <h2 data-got></h2>
+        <p class="lead">早 45 毫秒以内、晚 125 毫秒以内，一般人觉不出来。<a href="https://www.itu.int/rec/R-REC-BT.1359/en">这是国际电联的数</a>。晚的那边宽一些：平时都是先看见，后听见。</p>
+      </div>
+    </div>
+    <div class="face"><canvas width="10" height="10" role="img" aria-label="一张红蜡笔画的嘴，在说：就这张"></canvas></div>
+    <div class="slide">
+      <span>声音早</span>
+      <div class="bar"><canvas aria-hidden="true"></canvas><input type="range" min="-500" max="500" step="1" aria-label="声音比嘴早还是晚"></div>
+      <span>声音晚</span>
+    </div>
+    <p class="act center"><button type="button" class="do" data-stop>就这儿</button></p>
   </div>
 
-  <div class="slow">
-    <h2>声音对上了，还是有点假。</h2>
-    <p class="lead">说不上来哪儿假，就自己念一遍：<span class="one">不、怕、慢。</span></p>
+  <div class="stay" data-lips>
+    <div class="swap">
+      <div class="on">
+        <h2>声音对上了，还是有点假。</h2>
+        <p class="lead">说不上来哪儿假，就自己念一遍：<span class="one">不、怕、慢。</span></p>
+      </div>
+      <div>
+        <h2>你的嘴唇碰了三下，一个字一下。它头一遍，一下都没碰。</h2>
+        <p class="lead">在百度，我做数字人评测。光说“看着假”，谁也不知道该改哪儿。得把它拆成一条一条能照着查的，比如说<span class="one">&nbsp;b、p、m&nbsp;</span>的时候，两片嘴唇得碰上。</p>
+      </div>
+    </div>
     <div class="face"><canvas width="10" height="10" role="img" aria-label="同一张嘴，在说：不怕慢。两片嘴唇一直没有碰上"></canvas></div>
     <p class="word" aria-hidden="true"><b>不</b><b>怕</b><b>慢</b><canvas></canvas></p>
     <p class="act center"><button type="button" class="do" data-read>念过了</button></p>
-    <div class="later" data-why>
-      <p>你的嘴唇碰了三下，一个字一下。它头一遍，一下都没碰。</p>
-      <p>在百度，我做数字人评测。光说“看着假”，谁也不知道该改哪儿。得把它拆成一条一条能照着查的，比如说<span class="one">&nbsp;b、p、m&nbsp;</span>的时候，两片嘴唇得碰上。</p>
-    </div>
   </div>
 </section>
 
 <!-- 五、第四范式 -->
-<section id="night" class="plain pin"><div class="stay">
-  <h2>在第四范式，我做的是一个社区，里面发帖的全是&nbsp;Agent。</h2>
+<section id="night" class="plain"><div class="stay">
+  <h2>在第四范式，我做的是一个社区，<br>里面发帖的全是&nbsp;Agent。</h2>
   <p class="lead">谁先谁后、写完谁来查、查出毛病退给谁，这些是我排的。夜里没人，它们自己跑。拿写月亮打个比方：</p>
   <div class="path" aria-hidden="true"><img src="photos/moon-face.webp" alt="" width="300" height="300" loading="lazy"></div>
-  <ol class="log"></ol>
-  <canvas class="ink"></canvas>
+  <div class="notes"><ol class="log"></ol><canvas class="ink"></canvas></div>
 </div></section>
 
-<!-- 六、学校，月亮 -->
+<!-- 六、学校，月亮。四页 -->
 <section id="school" class="on-stage">
   <div class="hold">
     <p class="say" data-s="dusk">这是我们学校。</p>
@@ -141,7 +147,7 @@
 </section>
 
 <!-- 八、老老实实的几行 -->
-<section id="me" class="plain">
+<section id="me" class="plain"><div class="stay">
   <h2>陈熙</h2>
   <p class="lead">天津大学，2028 届。</p>
   <dl>
@@ -157,7 +163,7 @@
     <dt><a href="https://github.com/pissyc-pixel/Code-Ready">Code-Ready</a></dt><dd>帮新手把 AI 编程那套环境装好。</dd>
   </dl>
   <p class="links"><a href="https://github.com/pissyc-pixel">GitHub</a><a href="https://pissyc-pixel.github.io/">另一个主页，Opus 5.6 做的《留一个》</a></p>
-</section>
+</div></section>
 
 </main>
 </body>

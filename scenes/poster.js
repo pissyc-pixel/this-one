@@ -3,7 +3,7 @@
 
 import { ring, writer, fit, random } from '../pencil.js'
 import * as sound from '../sound.js'
-import { $, clamp, ease, mix, span, still, pin } from '../app.js'
+import { $, clamp, ease, mix, span, still, measured } from '../app.js'
 
 const W = 900, H = 1200, TITLE = '打车去看海', LINE = '周末出发 当天回来', BASES = [['cove-b', .48, .5], ['sea', .53, .5], ['rock', .5, .5], ['water', .5, .5], ['cove-a', .55, .5]]
 const FACE = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif'
@@ -44,8 +44,8 @@ export default el => {
   const under = document.createElement('canvas'), text = document.createElement('canvas'), noise = document.createElement('canvas')
   for (const c of [under, text]) { c.width = W; c.height = H }
   noise.width = 225; noise.height = 300
-  let wrong = [], turn = 0, times = 0, mode = 'ai', start = 0, busy = false, begun = false, set = 0, drawn = -1, landed = false, idle = 0, more = 2
-  const along = pin(el)
+  let wrong = [], turn = 0, times = 0, mode = 'ai', start = 0, busy = false, begun = false, set = 0, drawn = -1, landed = false, idle = 0, more = 2, skip = false
+  const stay = $('.stay', el); measured(stay)
 
   // 海湾那张从自己的位置飞过来，边飞边裁成竖的
   const from = document.querySelector('.print[data-k=b]'), carry = document.createElement('div')
@@ -112,6 +112,7 @@ export default el => {
   hand.addEventListener('click', fix)
 
   return {
+    pages: [{ el: stay, ms: 1500, done: () => mode === 'program', finish: () => { skip = true } }],
     more: () => { $('img', carry).src = new URL('../photos/cove-b.webp', import.meta.url); return Promise.all(pics.map(p => { p.src = new URL(`../photos/${p.dataset.f}.webp`, import.meta.url); return p.decode().catch(() => {}) })) },
     resize: () => { fit(inkCanvas); pen.clear() },
     frame({ seen, dt, r }) {
@@ -120,10 +121,10 @@ export default el => {
       if (!begun && performance.now() > start) { begun = true; make() }
       if (busy) {
         const u = clamp((performance.now() - start) / (still ? 80 : 1100)); draw(u)
-        if (u >= 1) { busy = false; sound.shutter(1 / 200, { level: .22 }); if (mode === 'ai') { wrongRing(); setTimeout(() => mode === 'ai' && give.classList.add('on'), 1500) } }
-      } else if (begun) {          // 一直不按，或者往下滚，它自己往下演
+        if (u >= 1) { busy = false; sound.shutter(1 / 200, { level: .22 }); if (mode === 'ai') { wrongRing(); setTimeout(() => { if (mode === 'ai') for (const n of [give, hand]) n.classList.add('on') }, 1500) } }
+      } else if (begun) {          // 一直不按，或者往下翻，它自己往下演
         idle += dt
-        if (mode === 'ai' && (idle > 9 || along(r) > .4 && idle > .9)) fix()
+        if (mode === 'ai' && (idle > 9 || skip && idle > .9)) fix()
         if (mode === 'program' && more && idle > 1.7) { more--; make() }
       }
       if (mode === 'set') {       // 糊字掉下去，正字落上来
@@ -131,7 +132,7 @@ export default el => {
         if (s < .75) { pen.clear(); g.drawImage(under, 0, 0); g.save(); g.globalAlpha = 1 - ease(span(s, .1, .7)); g.translate(0, ease(clamp(s / .75)) * 130); g.drawImage(text, 0, 0); g.restore() }
         else if (drawn < 0) { rightText(); drawn = 0; sound.shutter(1 / 60, { level: .5 }) }
         else if (s < 1.6) { g.drawImage(under, 0, 0); g.save(); g.globalAlpha = ease(span(s, .75, 1)); g.drawImage(text, 0, 0); const f = 1 - span(s, 1.05, 1.6); g.globalAlpha = f; g.strokeStyle = '#e83e26'; g.lineWidth = 2; for (const q of [76, W - 84]) { g.beginPath(); g.moveTo(q, 60); g.lineTo(q, H - 50); g.stroke() } for (const q of [140, 282, 316, 360]) { g.beginPath(); g.moveTo(40, q); g.lineTo(W - 40, q); g.stroke() } g.restore() }
-        else { mode = 'program'; idle = 0; g.drawImage(under, 0, 0); g.drawImage(text, 0, 0); give.classList.remove('on'); doneSay.classList.add('on') }
+        else { mode = 'program'; idle = 0; g.drawImage(under, 0, 0); g.drawImage(text, 0, 0); for (const n of [give, hand]) n.classList.remove('on'); doneSay.classList.add('on') }
       }
     },
   }

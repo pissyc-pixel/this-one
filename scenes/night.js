@@ -2,7 +2,7 @@
 
 import { ring, writer, fit } from '../pencil.js'
 import * as sound from '../sound.js'
-import { $, clamp, ease, mix, pause, want, still, pin, span } from '../app.js'
+import { $, clamp, ease, mix, pause, want, still, measured } from '../app.js'
 
 const LOG = [
   ['23:00', '定时', '到点，开工。'],
@@ -28,10 +28,10 @@ export default el => {
     rows.forEach(({ li }, i) => { li.style.minHeight = tall[i] + 'px'; if (li.children[2].innerHTML !== now[i]) li.children[2].innerHTML = now[i] })
   }
   reserve()
-  const along = pin(el); let need = 0, line = 0, begun = false, done = false, here = false, circled = false, clock = FROM, shown = FROM, asleep = null
+  const stay = $('.stay', el); measured(stay); let rush = 0, begun = false, done = false, here = false, circled = false, clock = FROM, shown = FROM, asleep = null
 
-  // 等一等；要是人已经往下滚了，就不等了
-  const late = () => still || need > line + 1
+  // 等一等；要是人已经在往下翻了，就不等了
+  const late = () => still || rush > 0
   async function rest(ms) { const t0 = performance.now(); while (performance.now() - t0 < ms && !late()) await pause(16) }
   async function type(node, html, side) {
     const parts = html.split(/(<em>|<\/em>)/); let into = node
@@ -49,10 +49,9 @@ export default el => {
   async function run() {
     const side = { 定时: 0, 选题: -.6, 找料: .5, 写稿: -.2, 核对: .75, 发布: .1 }
     for (const [i, { li, time, who, text }] of rows.entries()) {
-      line = i
       if (i === 7) {           // 从半夜到早上，没人看的这一段，钟自己走
-        await rest(900); const a = minutes('23:13'), t0 = performance.now(), long = still ? 1 : 5200, p0 = need
-        await new Promise(ok => { asleep = () => { const u = ease(Math.max(clamp((performance.now() - t0) / long), span(need, Math.max(p0, 7), 8.6))); clock = a + (TO - a) * u; const m = Math.floor(clock) % 1440; li.children[0].textContent = `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; if (u >= 1) { asleep = null; ok() } } })
+        await rest(900); const a = minutes('23:13'), t0 = performance.now(), long = still ? 1 : 5200
+        await new Promise(ok => { asleep = () => { const u = ease(Math.max(clamp((performance.now() - t0) / long), rush ? clamp((performance.now() - Math.max(rush, t0)) / 900) : 0)); clock = a + (TO - a) * u; const m = Math.floor(clock) % 1440; li.children[0].textContent = `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; if (u >= 1) { asleep = null; ok() } } })
         await rest(350)
       } else clock = minutes(time)
       li.children[0].textContent = time; li.children[1].textContent = who
@@ -68,12 +67,13 @@ export default el => {
     done = true
   }
   return {
+    pages: [{ el: stay, done: () => done, finish: () => { rush = performance.now() } }],
     resize() { if (!begun || done) reserve(); if (circled) { fit(canvas); pen.clear(); mark(1) } },
     frame({ seen, r, dt }) {
-      here = seen; need = along(r) * 9; asleep?.()
+      here = seen; asleep?.()
       if (seen) {              // 月亮落山的那条弧
         shown += (clock - shown) * Math.min(1, dt * 3); const u = clamp((shown - FROM) / (TO - FROM)), w = r.width, small = w < 760, h = moon.parentNode.offsetHeight
-        moon.style.transform = `translate(${w * (small ? mix(.875, .93, u) : mix(.735, .93, Math.sin(u * 1.5708)))}px,${h * mix(small ? .145 : .17, small ? .90 : .84, 1 - Math.cos(u * 1.5708))}px)`; const low = ease(clamp((u - .45) / .5)); moon.style.opacity = (small ? .5 : .95) * (1 - .35 * low); moon.style.filter = `sepia(${.9 * low}) saturate(${1 + 1.5 * low}) hue-rotate(${-14 * low}deg) brightness(${1.12 - .22 * low})`     // 越往下越黄
+        moon.style.transform = `translate(${w * (small ? .925 : mix(.735, .93, Math.sin(u * 1.5708)))}px,${h * mix(small ? .145 : .17, small ? .90 : .84, 1 - Math.cos(u * 1.5708))}px)`; const low = ease(clamp((u - .45) / .5)); moon.style.opacity = (small ? .5 : .95) * (1 - .35 * low); moon.style.filter = `sepia(${.9 * low}) saturate(${1 + 1.5 * low}) hue-rotate(${-14 * low}deg) brightness(${1.12 - .22 * low})`     // 越往下越黄
       }
       const at = list.getBoundingClientRect().top
       if (!begun && seen && at < innerHeight * .74) { begun = true; run() }

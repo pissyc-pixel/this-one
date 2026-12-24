@@ -3,9 +3,10 @@
 import { paint, photos, load, cover, view } from '../stage.js'
 import { ring, words, writer, fit } from '../pencil.js'
 import * as sound from '../sound.js'
-import { $, clamp, span, ease, mix, show, want, taken, rollShown, still } from '../app.js'
+import { $, clamp, span, ease, mix, show, want, taken, rollShown, still, follow } from '../app.js'
 
 const ASPECT = 2400 / 1607, EDGE = .6485
+const TRACK = [[-1, -1], [0, .6], [.02, 1.4], [.3, 1.62], [1.3, 2.62]]
 const BIG = () => view.w < 760 ? 2 : 1.95        // 挑中的那张放大几倍
 
 export default el => {
@@ -33,12 +34,12 @@ export default el => {
     })
     if (list.length === 1) setTimeout(() => choose(prints[0]), 2600)
   }
-  function choose(p) {
+  function choose(p, mine = true) {
     if (chosen || !p) return
     chosen = p; p.since = performance.now(); sound.drop(.8); sound.shutter(1 / 60, { level: .4 })
     for (const q of prints) if (q !== p) q.c.style.opacity = .16
     drop(p.at[0], Math.max(p.at[1], rect[1] + rect[3] * (EDGE + .03)), 1.3); hand = []; pen.clear(); wrote = 0; wroteFrom = performance.now() + 1250
-    ask.textContent = '行，就这张。'
+    ask.textContent = mine ? '行，就这张。' : '你没挑，那我替你挑：就这张。'
   }
 
   // 鼠标能真的画一圈；手指直接点
@@ -58,10 +59,11 @@ export default el => {
   })
 
   return {
+    pages: [{ el, ms: 2000, slow: true, done: () => wrote >= 1, finish: () => chosen ? wroteFrom = -1e9 : choose(prints.at(-1), prints.length < 2) }],
     more: () => load('pond'),
     resize() { fit(canvas, view.w, view.h); if (laid) { const at = spots(prints.length); prints.forEach((p, i) => { p.at = at[i] }) } pen.clear(); if (chosen) { wrote = 0; wroteFrom = performance.now() } },
     frame({ t, dt, y: at, seen }) {
-      y = at; now = t
+      y = follow(TRACK, at); now = t
       rollShown(y < -.2)
       if (!seen) return
       rect = cover(ASPECT, .60, .80, 1, .5, .8)

@@ -1,21 +1,23 @@
 // 两张隔了五秒的海湾。你先挑，我再说我挑的哪张。
-// 一直没挑，就我先说。头一张按石头对齐过，能严丝合缝地落回第二张里：那就是往后退了的那一步。
+// 一直没挑，或者直接往下翻，就我先说。头一张按石头对齐过，能严丝合缝地落回第二张里：那就是往后退了的那一步。
 
 import { ring, words, writer, fit } from '../pencil.js'
 import * as sound from '../sound.js'
-import { $, clamp, ease, span, want, keep, pause, pin } from '../app.js'
+import { $, clamp, ease, span, want, keep, pause, measured } from '../app.js'
 
 const H = [[.75676, -.00406, .07492], [.02675, .75205, .06121], [.02433, .0042, 1]]     // 第一张上的点落在第二张的哪里
 const CLICKS = [0, .16, .3, .45, .62, .8, 1]
 
 export default el => {
   const pair = $('.pair', el), [a, b] = el.querySelectorAll('.print'), canvas = $('.ink', el), pen = writer(canvas, { seed: 3 }), why = $('.why', el), same = $('[data-same]', el)
-  const along = pin(el); let picked = null, moving = null, sea = 0, idle = 0
+  const stay = $('.stay', el); let picked = null, moving = null, sea = 0, idle = 0, hurry = false
+  measured(stay)
+  const rest = async ms => { const t0 = performance.now(); while (performance.now() - t0 < ms && !hurry) await pause(16) }
 
   const box = (n, o = canvas.getBoundingClientRect()) => { const r = n.getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.width, r.height] }
   async function write(strokes, ms) {
     pen.set(strokes); const t0 = performance.now()
-    await new Promise(done => { const go = () => { const u = clamp((performance.now() - t0) / ms); pen.draw(u); sound.chalkAt(u < 1 ? pen.speed(u) * .1 : 0); u < 1 ? requestAnimationFrame(go) : done() }; go() })
+    await new Promise(done => { const go = () => { const u = hurry ? 1 : clamp((performance.now() - t0) / ms); pen.draw(u); sound.chalkAt(u < 1 ? pen.speed(u) * .1 : 0); u < 1 ? requestAnimationFrame(go) : done() }; go() })
   }
   const circle = (n, who, seed, big) => { const [x, y, w, h] = box(n), s = Math.max(30, w * .075); return [...ring(x + w / 2, y + h / 2, w * big, h * (big + .012), { seed, width: Math.max(3.4, w * .0085) }), ...words(who, x + w * (who === '你' ? .07 : .93), y + h * .11, s, { seed })] }
 
@@ -38,10 +40,10 @@ export default el => {
       sound.shutter(n === a ? 1 / 80 : 1 / 60)
       const im = $('img', n); im.decode().catch(() => {}).then(() => im.naturalWidth && keep('cove', im))
       await write(circle(n, '你', 5, .47), 900)
-      await pause(650)
+      await rest(650)
     }
     await write(circle(b, '我', 14, n === b ? .5 : .47), n ? 900 : 650)
-    await pause(n ? 900 : 350)
+    await rest(n ? 900 : 350)
     same.textContent = n === b ? '我留的也是这张。' : n ? '我留的是另一张。' : '你没挑，那我先说：我留的是这张。'
     canvas.style.transition = 'opacity .5s'; canvas.style.opacity = 0
     moving = performance.now(); sea = 1
@@ -50,9 +52,10 @@ export default el => {
   a.addEventListener('click', () => pick(a)); b.addEventListener('click', () => pick(b))
 
   return {
+    pages: [{ el: stay, ms: 1400, done: () => !!moving && performance.now() - moving > 2500, finish: () => picked ? hurry = true : pick(null) }],
     resize() { if (picked && !moving) fit(canvas); if (moving) fly(1) },
     frame({ seen, dt, r }) {
-      if (!picked && seen && r.top < innerHeight * .2 && ((idle += dt) > 12 || along(r) > .3)) pick(null)
+      if (!picked && seen && r.top < innerHeight * .2 && (idle += dt) > 12) pick(null)
       if (moving) {
         const s = (performance.now() - moving) / 1000
         if (s < 7) { fly(ease(clamp(s / 1.9))); a.style.opacity = 1 - ease(span(s, 2.3, 4.6)); why.classList.toggle('on', s > 2.2) }

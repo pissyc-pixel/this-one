@@ -34,13 +34,23 @@ export function breakable(root) {
   new MutationObserver(list => { for (const m of list) m.addedNodes.forEach(mark) }).observe(root, { childList: true, subtree: true })
 }
 
-// 把一段钉在屏幕上，多滚一截（--more）才放走；内容比屏幕高，就先滚到底再钉。回来的是滚了多少，0 到 1
-export function pin(el) {
-  const stay = $('.stay', el); let h = 0
-  const fit = () => { h = stay.offsetHeight; el.style.setProperty('--h', h + 'px') }
-  new ResizeObserver(fit).observe(stay); fit()
-  return r => { const over = Math.max(0, h - innerHeight); return span(-r.top, over, over + Math.max(1, r.height - h)) }
+// 滚到哪儿，演到哪儿：[[滚了几屏, 演到几], …]，两格之间匀着走
+export function follow(track, y) { let k = 1; while (k < track.length - 1 && y > track[k][0]) k++; const [a, p] = track[k - 1], [b, q] = track[k]; return p + (q - p) * (y - a) / (b - a) }
+
+// 一页就是一屏。放不下的（窗口特别矮，或者手机横着拿），这一页自己能滚
+export function measured(stay) {
+  const look = () => {
+    const s = getComputedStyle(stay), kids = [...stay.children].filter(c => getComputedStyle(c).position !== 'absolute')
+    const need = Math.max(...kids.map(c => c.offsetTop + c.offsetHeight)) - Math.min(...kids.map(c => c.offsetTop)) + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom)
+    const { scrollTop: up, clientHeight: h } = stay, tall = need > h + 10
+    stay.classList.toggle('tall', tall); stay.classList.toggle('under', tall && up > 4); stay.classList.toggle('more', tall && up + h < need - 4)          // 上头、底下还有没露出来的，边上淡掉
+  }, watch = new ResizeObserver(look)
+  stay.addEventListener('scroll', look, { passive: true })
+  watch.observe(stay); for (const c of stay.children) watch.observe(c)
 }
+
+// 叠在一处的几段话，换成第 i 段
+export const swap = (box, i) => [...box.children].forEach((c, k) => c.classList.toggle('on', k === i))
 
 // 按下的每一张，都从大画布上原样抄一份，右下角排着
 export const taken = []

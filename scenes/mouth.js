@@ -1,29 +1,37 @@
-// 一张红蜡笔画的嘴。先说“就这张”，拖那根杆把声音对上去；
+// 一张红蜡笔画的嘴，两页。先说“就这张”，拖那根杆把声音对上去；
 // 再说“不怕慢”，声音对上了还是假：b、p、m，嘴唇一次都没碰。
 
 import { random, fit, words, writer } from '../pencil.js'
 import { lips, LONG, THIS, SLOW, TOUCH } from '../voice.js'
 import * as sound from '../sound.js'
-import { $, clamp, still } from '../app.js'
+import { $, clamp, ease, still, swap, measured } from '../app.js'
 
 const EVERY = 2.35
-const far = () => (Math.random() < .5 ? -1 : 1) * (270 + Math.random() * 150)
 
 export default el => {
   const [one, two] = [...el.querySelectorAll('.face canvas')].map((canvas, i) => ({ canvas, line: [THIS, SLOW][i], name: ['this', 'slow'][i], last: '' }))
-  const bar = $('input', el), stop = $('[data-stop]', el), out = $('.verdict', el), got = $('[data-got]', el), ruler = $('.ruler', el)
-  const word = [...el.querySelectorAll('.word b')], ticks = $('.word canvas', el), pen = writer(ticks, { seed: 21 }), read = $('[data-read]', el), why = $('[data-why]', el)
-  let talking = null, clock = null, answered = false, seenIt = false, wait = 0, before = 0, heard = 0, heardAt = 0
+  const [hear, touchy] = el.querySelectorAll('.stay'), bar = $('input', el), stop = $('[data-stop]', el), got = $('[data-got]', el), ruler = $('.bar canvas', el)
+  measured(hear); measured(touchy)
+  const word = [...el.querySelectorAll('.word b')], ticks = $('.word canvas', el), pen = writer(ticks, { seed: 21 }), read = $('[data-read]', el)
+  let talking = null, clock = null, spot = 0, answered = false, told = false, wait = 0, before = 0, heard = 0, heardAt = 0
   let stage = 'gap', due = -1, marking = null        // gap：嘴唇没碰；judge：一个一个打叉；touch：碰上了，一个一个打勾
-  bar.value = far()
 
-  const begin = m => { sound.hushVoice(); clock = sound.say(EVERY, m === one ? bar.value / 1000 : 0, m.name) ?? null; talking = m; before = 0 }
+  // 正好对上的地方，每回都换，而且不在正中间；杆子从离它挺远的地方开始
+  function shuffle() {
+    spot = Math.round((Math.random() < .5 ? -1 : 1) * (90 + Math.random() * 250))
+    const ways = [-1, 1].filter(s => Math.abs(spot + s * 270) < 480), s = ways[Math.random() * ways.length | 0], from = spot + s * 270
+    bar.value = from + s * Math.random() * Math.min(140, 480 - Math.abs(from))
+  }
+  const late = () => Math.round(+bar.value - spot)          // 声音比嘴晚了多少毫秒，早就是负的
+  shuffle()
+
+  const begin = m => { sound.hushVoice(); clock = sound.say(EVERY, m === one ? late() / 1000 : 0, m.name) ?? null; talking = m; before = 0 }
   const hush = () => { sound.hushVoice(); clock = null; talking = null }
 
   // —— 对嘴型
   bar.addEventListener('input', () => {
     if (!sound.state.on && sound.state.wanted) sound.wake()
-    if (answered) { answered = false; stop.textContent = '就这儿' }
+    if (answered) drawRuler(late())
     clearTimeout(wait); wait = setTimeout(() => { if (talking === one) begin(one) }, 140)
   })
   bar.addEventListener('change', () => { clearTimeout(wait); if (talking === one) begin(one) })
@@ -32,29 +40,31 @@ export default el => {
 
   stop.addEventListener('click', async () => {
     if (!sound.state.on) { await sound.wake(); return }
-    if (answered) { answered = false; label(); bar.value = far(); begin(one); return }
-    answered = true; label(); sound.shutter(1 / 125, { level: .6 })
-    const v = Math.round(+bar.value)
-    got.textContent = Math.abs(v) < 8 ? '一点没差。' : `你觉得刚好的时候，声音比嘴${v < 0 ? '早' : '晚'}了\u00a0${Math.abs(v)}\u00a0毫秒。`
-    reveal(v)
+    if (answered) { answered = false; label(); swap($('.swap', hear), 0); ruler.classList.remove('on'); shuffle(); begin(one); return }
+    sound.shutter(1 / 125, { level: .6 })
+    const v = late(); reveal(v, Math.abs(v) < 8 ? '一点没差。' : `你觉得刚好的时候，声音比嘴${v < 0 ? '早' : '晚'}了\u00a0${Math.abs(v)}\u00a0毫秒。`)
   })
-  function reveal(v) { seenIt = true; out.classList.add('on'); drawRuler(v) }
+  function reveal(v, text) { answered = true; label(); got.textContent = text; swap($('.swap', hear), 1); ruler.classList.add('on'); drawRuler(v) }
+  function solve() {        // 没对就往下翻了，替它对上
+    const a = +bar.value, t0 = performance.now(); reveal(null, '对上了是这样。')
+    const go = () => { const u = still ? 1 : ease(clamp((performance.now() - t0) / 800)); bar.value = a + (spot - a) * u; if (u < 1) requestAnimationFrame(go); else if (talking === one) begin(one) }; go()
+  }
 
+  // 尺子就画在那根杆上：正好的地方在哪儿，早晚多少以内听不出来
   function drawRuler(v) {
-    const [w, h] = fit(ruler), g = ruler.getContext('2d'), x = ms => w / 2 + clamp(ms, -330, 330) / 330 * (w / 2 - 14), y = h * .56
-    g.clearRect(0, 0, w, h); g.strokeStyle = 'rgba(236,232,223,.32)'; g.lineWidth = 1; g.beginPath(); g.moveTo(8, y); g.lineTo(w - 8, y); g.stroke()
-    g.strokeStyle = '#ece8df'; g.lineWidth = 5; g.beginPath(); g.moveTo(x(-45), y); g.lineTo(x(125), y); g.stroke()
-    g.fillStyle = 'rgba(236,232,223,.6)'; g.font = '400 12.5px "Avenir Next",Bahnschrift,"PingFang SC","Microsoft YaHei",sans-serif'; g.textAlign = 'center'
-    g.fillText('早 45', x(-45), y + 26); g.fillText('晚 125', x(125), y + 26); g.fillRect(x(0) - .5, y - 9, 1, 18); if (v === null || Math.abs(v) > 40) g.fillText('正好', x(0) + (v > 0 && v < 60 ? -16 : 0), y - 18)
+    const [w, h] = fit(ruler), g = ruler.getContext('2d'), side = (w - bar.offsetWidth) / 2, x = ms => side + 6 + (spot + ms + 500) / 1000 * (bar.offsetWidth - 12), y = h * .5
+    g.clearRect(0, 0, w, h); g.strokeStyle = '#ece8df'; g.lineWidth = 5; g.beginPath(); g.moveTo(x(-45), y); g.lineTo(x(125), y); g.stroke()
+    g.fillStyle = 'rgba(236,232,223,.72)'; g.font = '400 13px "Avenir Next",Bahnschrift,"PingFang SC","Microsoft YaHei",sans-serif'; const tight = x(125) - x(-45) < 56
+    g.textAlign = tight ? 'right' : 'center'; g.fillText('早 45', x(-45) + (tight ? 9 : 0), y + 35); g.textAlign = tight ? 'left' : 'center'; g.fillText('晚 125', x(125) - (tight ? 9 : 0), y + 35)
+    g.fillRect(x(0) - .5, y - 12, 1, 24); g.textAlign = 'center'; if (v === null || Math.abs(x(v) - x(0)) > 32) g.fillText('正好', x(0), y - 21)
     if (v === null) return
     const c = document.createElement('canvas'); c.width = ruler.width; c.height = ruler.height; const p = writer(c, { seed: 6 }); c.getContext('2d').setTransform(ruler.width / w, 0, 0, ruler.width / w, 0, 0)
-    p.set([{ width: 4, points: Array.from({ length: 26 }, (_, i) => [x(v) + Math.sin(i * .3) * .8, y - 22 + i * 1.7]) }, ...words('你', x(v), y - 36, 24, { seed: 5 })]); p.draw(1)
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, 0, 0); g.restore()
+    p.set(words('你', x(v), y - 34, 25, { seed: 5 })); p.draw(1); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, 0, 0); g.restore()
   }
 
   // —— 不怕慢
   read.addEventListener('click', () => {
-    if (stage === 'gap') { due = 1; read.disabled = true; why.classList.add('on') } else { stage = 'gap'; due = 1; pen.clear() }
+    if (stage === 'gap') { due = 1; read.disabled = true; told = true; swap($('.swap', touchy), 1) } else { stage = 'gap'; due = 1; pen.clear() }
     if (sound.state.on) sound.shutter(1 / 125, { level: .6 })
   })
   function tick(i) {        // 第 i 个字底下打个勾或者叉
@@ -88,7 +98,11 @@ export default el => {
   }
 
   return {
-    resize() { one.last = two.last = ''; if (seenIt) drawRuler(answered ? Math.round(+bar.value) : null); if (stage === 'touch' && due < 0) { pen.clear(); fit(ticks); for (const i of [0, 1, 2]) { tick(i); pen.draw(1) } marking = null } },
+    pages: [
+      { el: hear, done: () => answered, finish: solve },
+      { el: touchy, done: () => told, finish: () => read.click() },
+    ],
+    resize() { one.last = two.last = ''; if (answered) drawRuler(late()); if (stage === 'touch' && due < 0) { pen.clear(); fit(ticks); for (const i of [0, 1, 2]) { tick(i); pen.draw(1) } marking = null } },
     frame({ t, seen }) {
       if (!seen) { if (talking) hush(); return }
       const h = innerHeight, box = [one, two].map(m => m.canvas.getBoundingClientRect()), far = box.map(r => Math.abs(r.top + r.height / 2 - h * .46)), m = far[0] < far[1] ? one : two, near = Math.min(...far) < h * .48
@@ -110,8 +124,6 @@ export default el => {
       const l = s < LONG ? lips(s, m.line) : [.02, .52, .1]
       drawMouth(m.canvas, m === two && stage !== 'touch' ? [.17 + l[0] * .75, l[1], l[2] * .9] : l, boil)
       for (const [i, o] of [one, two].entries()) if (o !== m && !o.last && box[i].top < h * 1.2) { o.last = '-'; drawMouth(o.canvas, o === two ? [.17, .52, .1] : [.02, .52, .1], 0) }
-      if (!seenIt && out.getBoundingClientRect().top < h * .5) reveal(null)
-      if (!why.classList.contains('on') && why.getBoundingClientRect().top < h * .62) read.click()
     },
   }
 }
