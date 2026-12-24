@@ -18,6 +18,7 @@ export default el => {
   let time = 0, state = 'wait', mine = 0, yours = null, black = 0, since = 0, inkOn = false, part = 0, trail = -1, rung = 0, rungAt = 0, y = 0, missed = 0, closed = false, rush = false
 
   const first = () => { const r = cover(MOON, TIP[0], .30); return Math.max(.285, (view.w * .07 - r[0]) / r[2]) }          // 月亮从哪儿出来：叶子后面，手机上就从屏幕边上
+  const last = () => { const r = cover(MOON, TIP[0], .30); return Math.min(13, ((view.w - r[0]) / r[2] + .0197 - MINE[0]) / A_MIN) }          // 走到哪儿算过了；手机上出了屏幕就算，不然按下去看不见自己那个
   const reset = () => { state = 'go'; time = -(MINE[0] - first()) / A_MIN; yours = null; mine = 0; part = 0; if (inkOn) { pen.clear(); inkOn = false } }
   const where = m => { const u = MINE[0] + m * A_MIN; return [u, MINE[1] + (u - MINE[0]) * FALL] }
   const long = m => { const s = Math.round(Math.abs(m) * 60), a = Math.floor(s / 60), b = s % 60; return (a ? `\u00a0${a}\u00a0分` : '') + (b ? `\u00a0${b}\u00a0秒` : a ? '钟' : '') }
@@ -68,7 +69,7 @@ export default el => {
       if (into > 0 && out < 1) {
         if (state === 'wait' && y > 3) reset()
         if (state === 'go' && y > 3 && y < 5.15) time += dt * (still ? .4 : 1)
-        if (state === 'go' && time > 13) { state = 'gone'; missed = 0 }
+        if (state === 'go' && time > last()) { state = 'gone'; missed = 0 }
         if (state === 'gone') { missed += dt; if (missed > 4.2) reset() }
         if (state === 'got') { since += dt; mine = ease(span(since, 1.6, 2.5)) }
         const p = yours || where(time), on = state === 'wait' ? 0 : 1

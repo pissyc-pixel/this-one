@@ -217,6 +217,10 @@ h3 + dl { margin-top: 0 !important }
   #next { bottom: 4px }
   .notes { margin-top: 4dvh } .log li { padding: .3em 0; min-height: 2.4em }
 }
+@media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {       /* 窄屏上提示跟在正文底下，摆中间会叠在一起 */
+  #school .say[data-s="moon"], #school .say[data-s="got"] { bottom: calc(var(--chin) + 10vh + 26px) }
+  #school .hint { left: var(--side); bottom: calc(var(--chin) + 10vh - 8px); text-align: left }
+}
 @media (max-height: 460px) {       /* 手机横着拿 */
   #shore .hint { bottom: calc(var(--chin) + 4vh) }          /* 别压到桨板上的人 */
   #school .say { max-width: 12em }          /* 别压到月亮 */
